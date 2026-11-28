@@ -9,7 +9,11 @@ let
   engine = lib.importJSON ../engine/release.json;
   version = pinnedCompositor.version;
   commit = engine.sources.${version};
-  patches = builtins.filter (lib.hasPrefix "patches/") engine.bundle_files;
+  patches = builtins.filter (
+    name:
+    lib.hasPrefix "patches/" name
+    && (!(lib.hasPrefix "patches/epoch-" name) || lib.hasPrefix "patches/epoch-${version}-" name)
+  ) engine.bundle_files;
   modules = [
     "runtime"
     "loader"
