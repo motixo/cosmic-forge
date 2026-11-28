@@ -1,5 +1,6 @@
 {
   lib,
+  fetchFromGitHub,
   gitMinimal,
   cosmic-comp,
   pinnedCompositor,
@@ -9,12 +10,22 @@
 let
   engine = lib.importJSON ../engine/release.json;
   version = pinnedCompositor.version;
+  commit = engine.sources.${version};
 in
 assert lib.assertMsg
   (engine.sources ? ${version} && cosmic-comp.version == version
     && cosmic-comp.src.outputHash == pinnedCompositor.src.outputHash)
   "COSMIC Forge requires the tested cosmic-comp ${version} source. Use Forge's pinned Nixpkgs input.";
 cosmic-comp.overrideAttrs (old: {
+  # Keep the nixpkgs content hash and fetch the exact commit declared by Forge.
+  src = fetchFromGitHub {
+    owner = "pop-os";
+    repo = "cosmic-comp";
+    rev = commit;
+    hash = pinnedCompositor.src.outputHash;
+    name = "cosmic-comp-${commit}-source";
+  };
+
   env = (old.env or { }) // {
     CARGO_PROFILE_RELEASE_LTO = "thin";
   };
