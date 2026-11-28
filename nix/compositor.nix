@@ -12,6 +12,8 @@ let
   patches = builtins.filter (
     name:
     lib.hasPrefix "patches/" name
+    && !(lib.hasPrefix "patches/pop-" name)
+    && !(lib.hasPrefix "patches/smithay-" name)
     && (!(lib.hasPrefix "patches/epoch-" name) || lib.hasPrefix "patches/epoch-${version}-" name)
   ) engine.bundle_files;
   modules = [
